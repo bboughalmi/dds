@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDS — Gestion de Stock</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dds-stock.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <div class="sb-logo-icon">DDS</div>
+      <div>
+        <div class="sb-brand">DDS Company</div>
+        <div class="sb-tagline">Gestion de Stock & Clients</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Principal</div>
+    <button class="nav-btn active" onclick="goPage('dashboard',this)"><span class="ico">📊</span>Dashboard</button>
+    <button class="nav-btn" onclick="goPage('stock',this)"><span class="ico">📦</span>Stock DDS</button>
+    <div class="sb-section">Clients</div>
+    <button class="nav-btn" onclick="goPage('doctors',this)"><span class="ico">🦷</span>Mes Dentistes</button>
+    <button class="nav-btn" onclick="goPage('dispatch',this)"><span class="ico">🚀</span>Envoyer Produits</button>
+    <div class="sb-section">Suivi</div>
+    <button class="nav-btn" onclick="goPage('history',this)"><span class="ico">📋</span>Historique<span class="nav-badge" id="hist-badge" style="display:none"></span></button>
+    <button class="nav-btn" onclick="goPage('invoices',this)"><span class="ico">🧾</span>Factures</button>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">AD</div>
+      <div>
+        <div class="sb-uname">Admin DDS</div>
+        <div class="sb-urole">Gestionnaire Stock</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="page-dashboard">
+  <div class="topbar">
+    <div><div class="page-title">Tableau de Bord</div><div class="page-sub">Vue d'ensemble DDS Company</div></div>
+    <div class="topbar-right">
+      <button class="btn btn-primary" onclick="goPage('dispatch',document.querySelector('[onclick*=dispatch]'))">🚀 Envoyer des Produits</button>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-top"><div class="kpi-icon blue">📦</div><span class="chip chip-blue" id="kpi-c1-chip">DDS</span></div><div class="kpi-val" id="kpi-stock-total">27</div><div class="kpi-lbl">Produits en catalogue</div></div>
+    <div class="kpi"><div class="kpi-top"><div class="kpi-icon green">🦷</div><span class="chip chip-green">Actifs</span></div><div class="kpi-val" id="kpi-docs">0</div><div class="kpi-lbl">Dentistes enregistrés</div></div>
+    <div class="kpi"><div class="kpi-top"><div class="kpi-icon amber">🧾</div><span class="chip chip-amber">Mois</span></div><div class="kpi-val" id="kpi-invoices">0</div><div class="kpi-lbl">Factures générées</div></div>
+    <div class="kpi"><div class="kpi-top"><div class="kpi-icon red">⚠️</div><span class="chip chip-red">Stock</span></div><div class="kpi-val" id="kpi-low">0</div><div class="kpi-lbl">Produits stock bas</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:18px;">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">📦 Stock Rapide — Produits DDS</div><button class="btn btn-ghost btn-sm" onclick="goPage('stock',document.querySelector('[onclick*=stock]'))">Voir tout →</button></div>
+      <table><thead><tr><th>Produit</th><th>Catégorie</th><th>Stock</th><th>Statut</th></tr></thead>
+      <tbody id="dash-stock-table"></tbody></table>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">🦷 Derniers Dentistes</div></div>
+        <div id="dash-docs-list" style="padding:6px 0;"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">🕐 Activité Récente</div></div>
+        <div id="dash-hist" style="padding:4px 0;max-height:200px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ STOCK ══════════ -->
+<div id="page-stock" style="display:none;">
+  <div class="topbar">
+    <div><div class="page-title">Stock DDS</div><div class="page-sub" id="stock-sub">27 produits · Catalogue complet</div></div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost" onclick="exportCSV()">⬇ Exporter CSV</button>
+      <button class="btn btn-primary" onclick="openStockModal()">+ Entrée Stock</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="toolbar">
+      <div class="srch"><span class="srch-ico">🔍</span><input type="text" placeholder="Rechercher..." id="s-search" oninput="filterStock()"></div>
+      <select class="fsel" id="s-cat" onchange="filterStock()">
+        <option value="">Toutes catégories</option>
+        <option>Kits Chirurgicaux</option><option>Implants</option><option>Piliers</option><option>Transferts & Analogues</option>
+      </select>
+      <select class="fsel" id="s-status" onchange="filterStock()">
+        <option value="">Tous statuts</option>
+        <option value="ok">Stock OK</option><option value="low">Stock Bas</option><option value="empty">Épuisé</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Produit</th><th>Catégorie</th><th>Prix DDS (TND)</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody id="stock-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════ DOCTORS ══════════ -->
+<div id="page-doctors" style="display:none;">
+  <div class="topbar">
+    <div><div class="page-title">Mes Dentistes</div><div class="page-sub">Gérez les comptes et offres de vos clients</div></div>
+    <div class="topbar-right"><button class="btn btn-primary" onclick="openDocModal()">+ Nouveau Dentiste</button></div>
+  </div>
+  <div class="doc-grid" id="doctors-grid"></div>
+</div>
+
+<!-- ══════════ DISPATCH ══════════ -->
+<div id="page-dispatch" style="display:none;">
+  <div class="topbar">
+    <div><div class="page-title">Envoyer des Produits</div><div class="page-sub">Sélectionnez un dentiste et les produits à envoyer</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">1. Choisir le Dentiste</div></div>
+      <div style="padding:16px 22px 8px;">
+        <select class="finput" id="dispatch-doc" onchange="loadDispatch()" style="width:100%;">
+          <option value="">— Sélectionner un dentiste —</option>
+        </select>
+      </div>
+      <div id="dispatch-doc-info" style="padding:0 22px 14px;display:none;">
+        <div style="background:var(--blue-light);border-radius:10px;padding:12px 16px;font-size:13px;">
+          <strong id="ddi-name"></strong><br>
+          <span style="color:var(--gray-600)" id="ddi-offer"></span>
+        </div>
+      </div>
+      <div class="panel-head" style="border-top:1px solid var(--gray-100);"><div class="panel-title">2. Produits à Envoyer</div></div>
+      <div style="padding:8px 22px;" id="dispatch-prods-wrap">
+        <div style="text-align:center;padding:30px;color:var(--gray-400);font-size:13px;">Sélectionnez d'abord un dentiste</div>
+      </div>
+    </div>
+    <div class="panel" style="align-self:start;position:sticky;top:20px;">
+      <div class="panel-head"><div class="panel-title">🧾 Récapitulatif</div></div>
+      <div style="padding:16px 20px;" id="dispatch-summary">
+        <div style="text-align:center;color:var(--gray-400);font-size:13px;padding:20px 0;">Aucun produit sélectionné</div>
+      </div>
+      <div style="padding:0 20px 20px;">
+        <button class="btn btn-success" style="width:100%;justify-content:center;" onclick="confirmDispatch()" id="dispatch-confirm-btn" disabled>✅ Confirmer & Générer Facture</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ HISTORY ══════════ -->
+<div id="page-history" style="display:none;">
+  <div class="topbar">
+    <div><div class="page-title">Historique</div><div class="page-sub">Tous les mouvements de stock</div></div>
+  </div>
+  <div class="panel">
+    <div id="history-list" style="max-height:70vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- ══════════ INVOICES ══════════ -->
+<div id="page-invoices" style="display:none;">
+  <div class="topbar">
+    <div><div class="page-title">Factures</div><div class="page-sub">Toutes les factures générées</div></div>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>N° Facture</th><th>Dentiste</th><th>Date</th><th>Produits</th><th>Total HT</th><th>TVA 19%</th><th>Total TTC</th><th>Actions</th></tr></thead>
+      <tbody id="inv-table"></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<!-- ══ MODAL: STOCK ENTRY ══ -->
+<div class="backdrop" id="modal-stock">
+  <div class="modal modal-sm">
+    <div class="modal-head"><div class="modal-title">Entrée de Stock</div><button class="modal-x" onclick="closeM('modal-stock')">✕</button></div>
+    <div class="fgrid" style="grid-template-columns:1fr;">
+      <div class="fg"><div class="flabel">Produit</div>
+        <select class="finput" id="ms-prod"><option value="">Choisir...</option></select>
+      </div>
+      <div class="fg"><div class="flabel">Quantité reçue</div><input class="finput" type="number" id="ms-qty" min="1" placeholder="0"></div>
+      <div class="fg"><div class="flabel">Note (optionnel)</div><input class="finput" id="ms-note" placeholder="ex: Commande fournisseur"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('modal-stock')">Annuler</button><button class="btn btn-primary" onclick="saveStockEntry()">✅ Confirmer</button></div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADD DOCTOR ══ -->
+<div class="backdrop" id="modal-doc">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="doc-modal-title">Nouveau Dentiste</div><button class="modal-x" onclick="closeM('modal-doc')">✕</button></div>
+    <div class="fgrid">
+      <div class="fg"><div class="flabel">Prénom *</div><input class="finput" id="doc-fn" placeholder="Ahmed"></div>
+      <div class="fg"><div class="flabel">Nom *</div><input class="finput" id="doc-ln" placeholder="Ben Ali"></div>
+      <div class="fg full"><div class="flabel">Cabinet / Clinique</div><input class="finput" id="doc-clinic" placeholder="Cabinet Dentaire Carthage"></div>
+      <div class="fg"><div class="flabel">Téléphone</div><input class="finput" id="doc-tel" placeholder="+216 XX XXX XXX"></div>
+      <div class="fg"><div class="flabel">Ville</div><input class="finput" id="doc-city" placeholder="Tunis"></div>
+      <div class="fg full"><div class="flabel">Adresse</div><input class="finput" id="doc-addr" placeholder="Rue..."></div>
+    </div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--gray-100);">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px;">🎁 Offre (Pack fixe inclus) — laisser vide = prix normal</div>
+      <div id="doc-offer-list" style="max-height:300px;overflow-y:auto;"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" onclick="closeM('modal-doc')">Annuler</button><button class="btn btn-primary" onclick="saveDoctor()" id="doc-save-btn">💾 Enregistrer</button></div>
+  </div>
+</div>
+
+<!-- ══ MODAL: DOCTOR DETAIL ══ -->
+<div class="backdrop" id="modal-doc-detail">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="ddd-title">Dr. Nom Prénom</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:3px;" id="ddd-sub"></div>
+      </div>
+      <button class="modal-x" onclick="closeM('modal-doc-detail')">✕</button>
+    </div>
+    <div class="tabs" style="margin-bottom:16px;">
+      <button class="tab active" onclick="docTab('offer',this)">🎁 Offre Active</button>
+      <button class="tab" onclick="docTab('history',this)">📋 Historique</button>
+    </div>
+    <div id="ddd-offer"></div>
+    <div id="ddd-history" style="display:none;"></div>
+    <div class="mfoot no-print">
+      <button class="btn btn-ghost" onclick="closeM('modal-doc-detail')">Fermer</button>
+      <button class="btn btn-primary" onclick="closeM('modal-doc-detail');goPage('dispatch',document.querySelector('[onclick*=dispatch]'));preselectDoc()">🚀 Envoyer Produits</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: INVOICE ══ -->
+<div class="backdrop" id="modal-invoice">
+  <div class="modal modal-xl">
+    <div class="modal-head no-print">
+      <div class="modal-title">🧾 Facture Générée</div>
+      <button class="modal-x" onclick="closeM('modal-invoice')">✕</button>
+    </div>
+    <div id="invoice-print"></div>
+    <div class="mfoot no-print">
+      <button class="btn btn-ghost" onclick="closeM('modal-invoice')">Fermer</button>
+      <button class="btn btn-primary" onclick="printInvoice()">🖨 Imprimer / PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-ico">✅</span><span id="toast-msg">OK</span></div>
+
+<script src="dds-stock.js"></script>
+</body>
+</html>
